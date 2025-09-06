@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jowa Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        tr:hover td {
+            background-color: #f1f3f5;
+        }
+
+        .clickable {
+            background-color: #e9ecef;
+            transition: all 0.5s ease;
+        }
+
+        .clicked {
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.7);
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(102, 126, 234, 0.5); }
+            to { box-shadow: 0 0 20px rgba(102, 126, 234, 0.8), 0 0 30px rgba(118, 75, 162, 0.6); }
+        }
+
+        .image-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .image-container.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .voice-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 25px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voice-indicator.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 0 5px;
+            transition: background 0.3s ease;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .summary {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 5px solid #007bff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Jowa Calculator</h1>
+        
+        <table id="jowaTable">
+            <thead>
+                <tr>
+                    <th>Relationship Type</th>
+                    <th>Jowa Count</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="clickable" data-type="third-party">
+                    <td>Third Party</td>
+                    <td>3</td>
+                    <td>Involves three people in a relationship</td>
+                </tr>
+                <tr class="clickable" data-type="third-wheel">
+                    <td>Third Wheel</td>
+                    <td>3</td>
+                    <td>Person who feels excluded in social situations</td>
+                </tr>
+                <tr class="clickable" data-type="polygamy">
+                    <td>Polygamy</td>
+                    <td>1</td>
+                    <td>Practice of having multiple spouses</td>
+                </tr>
+                <tr class="clickable" data-type="concubinage">
+                    <td>Concubinage</td>
+                    <td>1</td>
+                    <td>Relationship where one partner has another lover</td>
+                </tr>
+                <tr class="clickable" data-type="rebound">
+                    <td>Rebound</td>
+                    <td>1</td>
+                    <td>Relationship entered quickly after breakup</td>
+                </tr>
+                <tr class="clickable" data-type="total-initial">
+                    <td>Total Initial</td>
+                    <td>9</td>
+                    <td>Sum of basic relationship types</td>
+                </tr>
+                <tr class="clickable" data-type="new-year-ex">
+                    <td>New Year New Ex</td>
+                    <td>365</td>
+                    <td>New relationships at start of year</td>
+                </tr>
+                <tr class="clickable" data-type="ex-vs-new">
+                    <td>Ex vs New</td>
+                    <td>1</td>
+                    <td>Comparison between past and new relationships</td>
+                </tr>
+                <tr class="clickable" data-type="leap-year">
+                    <td>Leap Year Total</td>
+                    <td>366</td>
+                    <td>366 days in leap year</td>
+                </tr>
+                <tr class="clickable" data-type="grand-total">
+                    <td>Grand Total</td>
+                    <td>375</td>
+                    <td>Initial total + leap year additions</td>
+                </tr>
+                <tr class="clickable" data-type="ex-minus">
+                    <td>Ex Minus Factors</td>
+                    <td>-7</td>
+                    <td>Negative factors affecting relationships</td>
+                </tr>
+                <tr class="clickable" data-type="green-flag">
+                    <td>Green Flag Total</td>
+                    <td>465</td>
+                    <td>Positive relationship indicators</td>
+                </tr>
+                <tr class="clickable" data-type="remaining-jowas">
+                    <td>Remaining Jowas</td>
+                    <td>2,090</td>
+                    <td>Jowas after positive adjustments</td>
+                </tr>
+                <tr class="clickable" data-type="polygamy-decade">
+                    <td>Decade Polygamy</td>
+                    <td>20,900</td>
+                    <td>Polygamy impact over 10 years</td>
+                </tr>
+                <tr class="clickable" data-type="move-on-green">
+                    <td>Move On Green Flags</td>
+                    <td>266,450</td>
+                    <td>Positive moves over 10 years</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="summary">
+            <h3>Age-Based Jowa Projections</h3>
+            <p><strong>Age 30:</strong> 10,950 jowas</p>
+            <p><strong>Age 40:</strong> 14,600 jowas</p>
+            <p><strong>Age 50:</strong> 18,250 jowas</p>
+            <p><strong>Age 60:</strong> 21,900 jowas</p>
+            <p><strong>Age 70:</strong> 25,550 jowas</p>
+            <p><strong>Age 80:</strong> 29,200 jowas</p>
+            <p><strong>Age 90:</strong> 32,850 jowas</p>
+            <p><strong>Age 100:</strong> 36,500 jowas</p>
+            <p><strong>Total from Age 30-100:</strong> ~175,200 jowas</p>
+        </div>
+
+        <div class="controls">
+            <button onclick="resetAll()">Reset All</button>
+            <button onclick="toggleVoice()">Toggle Voice</button>
+        </div>
+    </div>
+
+    <!-- Image Container -->
+    <div class="image-container" id="imageContainer">
+        <img id="displayImage" src="" alt="">
+        <button class="close-btn" onclick="closeImage()">&times;</button>
+    </div>
+
+    <!-- Voice Indicator -->
+    <div class="voice-indicator" id="voiceIndicator">
+        <span>Voice Active</span>
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        // Speech Synthesis Setup
+        const synth = window.speechSynthesis;
+        let voices = [];
+        let voiceEnabled = true;
+
+        function loadVoices() {
+            voices = synth.getVoices();
+        }
+
+        if (speechSynthesis.onvoiceschanged !== undefined) {
+            speechSynthesis.onvoiceschanged = loadVoices;
+        }
+
+        // Table Interaction
+        document.querySelectorAll('.clickable').forEach(row => {
+            row.addEventListener('click', function(e) {
+                e.stopPropagation();
+                
+                // Remove previous active state
+                document.querySelectorAll('.clicked').forEach(el => el.classList.remove('clicked'));
+                
+                // Add clicked state
+                this.classList.add('clicked');
+                
+                // Show image based on type
+                showImage(this.dataset.type);
+                
+                // Animate text and colors
+                animateCell(this);
+                
+                // Speak description if voice enabled
+                if (voiceEnabled) {
+                    speakDescription(this);
+                }
+            });
+        });
+
+        function showImage(type) {
+            const container = document.getElementById('imageContainer');
+            const img = document.getElementById('displayImage');
+            
+            // Define image sources based on type
+            const images = {
+                'third-party': 'https://picsum.photos/seed/thirdparty/400/300.jpg',
+                'third-wheel': 'https://picsum.photos/seed/thirdwheel/400/300.jpg',
+                'polygamy': 'https://picsum.photos/seed/polygamy/400/300.jpg',
+                'concubinage': 'https://picsum.photos/seed/concubinage/400/300.jpg',
+                'rebound': 'https://picsum.photos/seed/rebound/400/300.jpg',
+                'total-initial': 'https://picsum.photos/seed/total/400/300.jpg',
+                'new-year-ex': 'https://picsum.photos/seed/newyear/400/300.jpg',
+                'ex-vs-new': 'https://picsum.photos/seed/exvsnew/400/300.jpg',
+                'leap-year': 'https://picsum.photos/seed/leapyear/400/300.jpg',
+                'grand-total': 'https://picsum.photos/seed/grandtotal/400/300.jpg',
+                'ex-minus': 'https://picsum.photos/seed/exminus/400/300.jpg',
+                'green-flag': 'https://picsum.photos/seed/greenflag/400/300.jpg',
+                'remaining-jowas': 'https://picsum.photos/seed/remaining/400/300.jpg',
+                'polygamy-decade': 'https://picsum.photos/seed/polygamydecade/400/300.jpg',
+                'move-on-green': 'https://picsum.photos/seed/moveongreen/400/300.jpg'
+            };
+            
+            img.src = images[type] || 'https://picsum.photos/seed/default/400/300.jpg';
+            container.classList.add('show');
+        }
+
+        function closeImage() {
+            document.getElementById('imageContainer').classList.remove('show');
+        }
+
+        function animateCell(cell) {
+            // Change hue saturation
+            cell.style.filter = 'hue-rotate(180deg) saturate(150%)';
+            
+            // Glow effect
+            setTimeout(() => {
+                cell.style.filter = '';
+            }, 2000);
+        }
+
+        function speakDescription(cell) {
+            const descriptions = {
+                'third-party': 'Third party relationship involving three individuals.',
+                'third-wheel': 'Someone who feels like they\'re not fully included in a group.',
+                'polygamy': 'The practice of having multiple spouses simultaneously.',
+                'concubinage': 'A long-term relationship where one person has another lover.',
+                'rebound': 'A relationship started shortly after ending another one.',
+                'total-initial': 'Initial sum of basic relationship types before additional factors.',
+                'new-year-ex': 'New relationships formed at the beginning of a new year.',
+                'ex-vs-new': 'Comparison between past relationships and new ones.',
+                'leap-year': 'Total considering the extra day in a leap year.',
+                'grand-total': 'Combined total including all relationship factors.',
+                'ex-minus': 'Negative factors that reduce overall relationship count.',
+                'green-flag': 'Positive indicators in relationships.',
+                'remaining-jowas': 'Final count after accounting for positive factors.',
+                'polygamy-decade': 'Impact of polygamy over a ten-year period.',
+                'move-on-green': 'Positive moves forward in relationships.'
+            };
+            
+            const text = descriptions[cell.dataset.type];
+            
+            if (text && synth.speaking) {
+                synth.cancel();
+            }
+            
+            if (text) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                
+                // Set appropriate voice if available
+                if (voices.length > 0) {
+                    utterance.voice = voices.find(v => v.lang.includes('en')) || voices[0];
+                }
+                
+                synth.speak(utterance);
+                
+                // Show voice indicator
+                document.getElementById('voiceIndicator').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('voiceIndicator').classList.remove('active');
+                }, 3000);
+            }
+        }
+
+        function resetAll() {
+            document.querySelectorAll('.clicked').forEach(el => el.classList.remove('clicked'));
+            closeImage();
+            if (synth.speaking) {
+                synth.cancel();
+            }
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = event.target;
+            btn.textContent = voiceEnabled ? 'Disable Voice' : 'Enable Voice';
+            btn.style.background = voiceEnabled ? '#007bff' : '#6c757d';
+        }
+
+        // Close image when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!document.getElementById('imageContainer').contains(e.target)) {
+                closeImage();
+            }
+        });
+    </script>
+</body>
+</html>
